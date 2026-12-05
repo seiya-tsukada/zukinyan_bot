@@ -1,1 +1,72 @@
-# zukinyan_bot
+# づきにゃんAI by Ashitamohare
+
+組織・マネジメント・評価の悩みに、問いかけで「気づき」を届けるAIチャット。
+参考: [マネ型AI by EVeM](https://evem.co.jp/emo/chat/) の構成を踏襲し、トンマナは [アシタモハレ](https://www.ashitamo80.com/) に合わせています。
+
+| | |
+|---|---|
+| フロントエンド | TypeScript + React + Vite |
+| バックエンド | Python（FastAPI）— Vercel Python Functions |
+| LLM | OpenRouter（APIキーが無ければモックで動く） |
+| デプロイ | Vercel |
+
+## ローカルで動かす
+
+必要なもの: Node.js 18+ / Python 3.10+
+
+```bash
+npm install
+npm run setup          # .venv を作って Python の依存を入れる（初回のみ）
+cp .env.example .env.local   # OpenRouter を使うときだけ。キーを入れる
+npm run dev            # http://localhost:5173
+```
+
+- `npm run dev` は Vite（:5173）と FastAPI（:8000）を同時に起動し、`/api/*` を FastAPI へ転送します。
+- `OPENROUTER_API_KEY` が空ならモック応答（問い → ヒント → 答え の台本）で全画面を確認できます。
+- 状態確認: http://localhost:5173/api/health ／ API ドキュメント: http://localhost:5173/api/docs
+
+## Vercel にデプロイ
+
+1. GitHub に push し、Vercel で Import（Framework は自動で Vite）
+2. Project Settings > Environment Variables に設定
+   - `OPENROUTER_API_KEY`（必須）
+   - `OPENROUTER_MODEL`（任意。既定 `anthropic/claude-sonnet-4.5`）
+   - そのほか `.env.example` のキーは任意
+3. Deploy。`vercel.json` で `/api/*` を `api/index.py` に送ります
+
+## 差し替えポイント
+
+| 何を | どこで |
+|---|---|
+| ヘッダー右のリンク（添付2の位置） | `src/config/site.ts` の `headerLinks`（`href: null` の間は点線で場所だけ表示） |
+| フリースペース（添付1の位置） | `src/config/site.ts` の `freeSpace`（画像・見出し・本文・補足・ボタン2つ）。PCでは右カラムに常時、スマホでは答えのあとに会話内に表示 |
+| 最初の悩みの例 | `src/data/concerns.ts` |
+| づきにゃんの人格・会話の進め方 | `api/_zukinyan/prompts/system.md` |
+| 色・フォント | `src/styles.css` 冒頭の CSS 変数（ashitamo80.com と同じ値、ダークモード対応） |
+
+## 3rd party（モック実装・差し替え可能）
+
+| 対象 | いまの実装 | 切り替え |
+|---|---|---|
+| LLM | `api/_zukinyan/llm/`（`openrouter.py` / `mock.py`） | `LLM_PROVIDER=auto/openrouter/mock`。別の LLM は `LLMProvider` を実装して `factory.py` に追加 |
+| レート制限 | `api/_zukinyan/ratelimit.py`（メモリ） | `RATE_LIMIT_PROVIDER=memory/none`。本番で厳密に制限するなら Upstash Redis 等の実装を追加 |
+| アクセス解析 | `src/lib/analytics.ts`（console 出力のみ） | `Tracker` を実装して `setTracker()`（GA4 / Vercel Analytics など） |
+
+## AI の返答の書式
+
+AI には次の書式で返すよう指示し、バックエンド（`api/_zukinyan/parser.py`）が画面用のイベントに変換して NDJSON でストリーミングします。
+
+- ヒントの選択肢: 1行ずつ `<<OPT>> 選択肢`
+- 最終的な答え: 1行目に `<<ANSWER>>`（スマホではこのあとにフリースペースを表示し、以降ヒントボタンは出さない）
+
+```
+POST /api/chat  {"messages":[{"role":"user","content":"..."}]}
+→ {"t":"text","v":"..."} / {"t":"option","v":"..."} / {"t":"answer"} / {"t":"done","answer":false} / {"t":"error","v":"...","code":"..."}
+```
+
+## テスト
+
+```bash
+npm run test:api   # パーサーのテスト（pytest）
+npm run build      # 型チェック + ビルド
+```

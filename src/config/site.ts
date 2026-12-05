@@ -1,0 +1,53 @@
+// 画面の文言・リンク・フリースペースの中身はここにまとめる。差し込みが決まったらここだけ書き換える。
+
+export type LinkSlot = {
+  label: string;
+  /** null のあいだは「場所だけ確保」した状態（クリック不可・点線で表示） */
+  href: string | null;
+  external?: boolean;
+};
+
+export type FreeSpaceContent = {
+  /** null のあいだは画像のプレースホルダーを表示 */
+  image: { src: string; alt: string } | null;
+  title: string[]; // 句ごとに区切ると、意味のまとまりの途中で折り返さない
+  lines: string[][];
+  caption: string[];
+  primary: LinkSlot;
+  secondary: LinkSlot;
+};
+
+export const site = {
+  title: 'づきにゃんAI',
+  by: 'by Ashitamohare',
+  documentTitle: 'づきにゃんAI by Ashitamohare',
+
+  /** ヘッダー右のリンク（添付2の位置）。後でリンクを付ける */
+  headerLinks: [
+    { label: 'リンク準備中', href: null },
+    { label: '閉じる', href: null },
+  ] as LinkSlot[],
+
+  introTitle: 'いま、何に悩んでいますか',
+  reshuffleLabel: 'ほかの悩みを見る',
+  placeholderFirst: '自分で悩みを書く',
+  placeholderReply: '自分で返信を書く',
+  hintLabel: 'ヒントをもらう',
+  hintMessage: 'ヒントをください', // バックエンドの system prompt / mock と揃える
+  thinkingLabel: '考えています',
+  note: 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。',
+  maxText: 500,
+
+  /** フリースペース（添付1の位置）。PC では会話の右に常時、スマホでは答えのあとに会話内に出す */
+  freeSpace: {
+    image: null,
+    title: ['ここに見出しが', '入ります'],
+    lines: [
+      ['フリースペースです。', '紹介文や案内文を', 'ここに入れてください。'],
+      ['句ごとに区切って書くと、', '読みやすい位置で', '折り返されます。'],
+    ],
+    caption: ['ボタン上の補足テキストが', '入ります'],
+    primary: { label: 'メインボタン（準備中）', href: null },
+    secondary: { label: 'サブリンク（準備中）', href: null },
+  } as FreeSpaceContent,
+};
