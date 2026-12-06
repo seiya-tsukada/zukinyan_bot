@@ -6,6 +6,7 @@ export type TrackEvent =
   | 'chat_option'
   | 'chat_answer'
   | 'chat_error'
+  | 'chat_stop'
   | 'concern_reshuffle'
   | 'freespace_click'
   | 'header_link_click';

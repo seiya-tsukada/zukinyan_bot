@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { site } from '../config/site';
-import { SendIcon } from './Marks';
+import { SendIcon, StopIcon } from './Marks';
 
 export type ComposerHandle = { focus: () => void };
 
@@ -8,9 +8,10 @@ type Props = {
   started: boolean;
   busy: boolean;
   onSend: (text: string) => void;
+  onStop: () => void;
 };
 
-export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ started, busy, onSend }, ref) {
+export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ started, busy, onSend, onStop }, ref) {
   const [value, setValue] = useState('');
   const [composing, setComposing] = useState(false); // 日本語変換中の Enter で送らない
   const area = useRef<HTMLTextAreaElement>(null);
@@ -64,9 +65,15 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
           }}
           aria-describedby="composer-note"
         />
-        <button type="submit" className="composer-send" disabled={!canSend} aria-label="送信">
-          <SendIcon />
-        </button>
+        {busy ? (
+          <button type="button" className="composer-send composer-stop" onClick={onStop} aria-label="回答を止める">
+            <StopIcon />
+          </button>
+        ) : (
+          <button type="submit" className="composer-send" disabled={!canSend} aria-label="送信">
+            <SendIcon />
+          </button>
+        )}
       </div>
       <p className="composer-note" id="composer-note">
         {over ? (

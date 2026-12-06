@@ -4,7 +4,7 @@ import { FreeSpace } from './components/FreeSpace';
 import { Header } from './components/Header';
 import { Intro } from './components/Intro';
 import { Arrow, ZukiMark } from './components/Marks';
-import { RichText } from './components/RichText';
+import { Markdown } from './components/Markdown';
 import { Thinking } from './components/Thinking';
 import { site } from './config/site';
 import { track } from './lib/analytics';
@@ -18,6 +18,7 @@ type BotMsg = {
   options: string[];
   answer: boolean;
   status: 'streaming' | 'done';
+  stopped?: boolean;
   chosen?: string;
 };
 type Msg = UserMsg | BotMsg;
@@ -49,6 +50,13 @@ export default function App() {
   const started = messages.length > 0;
   const answered = messages.some((m) => m.role === 'assistant' && m.answer);
   const last = messages[messages.length - 1];
+
+  // スマホで会話の中にフリースペースを出す位置（1回だけ）: 「答え」の印が付いた返事、
+  // それが無ければ N 回目に書き終わった返事のあと
+  const inlineFreeSpaceAt = (() => {
+    const done = messages.filter((m): m is BotMsg => m.role === 'assistant' && m.status === 'done');
+    return (done.find((m) => m.answer) ?? done[site.inlineFreeSpaceAfterReplies - 1])?.id;
+  })();
 
   useEffect(() => {
     document.title = site.documentTitle;
@@ -103,7 +111,12 @@ export default function App() {
         controller.signal,
       );
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
+      if ((err as Error).name === 'AbortError') {
+        // 「止める」を押したとき: 書けたところまでは残す
+        if (gotSomething) updateBot(botId, (m) => ({ ...m, status: 'done', stopped: true }));
+        else setMessages((list) => list.filter((m) => m.id !== botId));
+        return;
+      }
       const e = err as ChatApiError;
       failed = { message: e.message, retry: e.status !== 429 && e.code !== 'NOT_CONFIGURED' && e.status !== 400 };
     } finally {
@@ -139,6 +152,11 @@ export default function App() {
     // 最後の利用者の発言をもう一度送る
     if (busy || last?.role !== 'user') return;
     void run(messages);
+  };
+
+  const stop = () => {
+    abortRef.current?.abort();
+    track('chat_stop');
   };
 
   const reset = () => {
@@ -179,7 +197,8 @@ export default function App() {
                       ) : (
                         <div className="bot">
                           <div className="bot-body">
-                            <RichText text={m.text} />
+                            <Markdown text={m.text} />
+                            {m.stopped && <p className="msg-stopped">（回答を途中で止めました）</p>}
                             {m.options.length > 0 && (
                               <ul className="options">
                                 {m.options.map((o, i) => (
@@ -207,7 +226,7 @@ export default function App() {
                         </div>
                       )}
                       {/* スマホでは答えのあとに、会話の中でフリースペースを出す */}
-                      {m.answer && m.status === 'done' && <FreeSpace place="inline" />}
+                      {m.id === inlineFreeSpaceAt && <FreeSpace place="inline" />}
                     </li>
                   );
                 })}
@@ -234,6 +253,7 @@ export default function App() {
               started={started}
               busy={busy}
               onSend={(t) => send(t, 'typed')}
+              onStop={stop}
             />
           </div>
         </main>

@@ -35,7 +35,7 @@ class OpenRouterProvider:
             "temperature": s.temperature,
             "max_tokens": s.max_tokens,
         }
-        timeout = httpx.Timeout(connect=10.0, read=60.0, write=10.0, pool=10.0)
+        timeout = httpx.Timeout(connect=10.0, read=120.0, write=10.0, pool=10.0)
         async with httpx.AsyncClient(timeout=timeout) as client:
             async with client.stream(
                 "POST", f"{s.openrouter_base_url}/chat/completions", headers=headers, json=payload

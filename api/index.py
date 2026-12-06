@@ -36,7 +36,17 @@ from _zukinyan.ratelimit import create_rate_limiter  # noqa: E402
 
 settings = load_settings()
 rate_limiter = create_rate_limiter(settings)
-SYSTEM_PROMPT = (HERE / "_zukinyan" / "prompts" / "system.md").read_text(encoding="utf-8")
+PROMPTS_DIR = HERE / "_zukinyan" / "prompts"
+
+
+def _load_prompt(profile: str) -> str:
+    path = PROMPTS_DIR / f"{profile}.md"
+    if not path.is_file():
+        path = PROMPTS_DIR / "generic.md"
+    return path.read_text(encoding="utf-8")
+
+
+SYSTEM_PROMPT = _load_prompt(settings.prompt_profile)
 
 app = FastAPI(title="zukinyan AI", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -56,7 +66,7 @@ def _client_key(request: Request) -> str:
 
 
 def _trim(messages: list[InMessage]) -> list[InMessage]:
-    """長い会話は「最初の1往復（悩みと最初の問い）＋直近N件」だけ送る。"""
+    """長い会話は「最初の1往復＋直近N件」だけ送る（費用と応答速度のため）。"""
     n = settings.max_history
     if len(messages) <= n + 2:
         return messages
@@ -73,6 +83,7 @@ def health() -> dict:
         "ok": True,
         "llm": settings.resolved_llm_provider,
         "model": settings.openrouter_model if settings.resolved_llm_provider == "openrouter" else "mock",
+        "prompt": settings.prompt_profile,
         "python": sys.version.split()[0],
         "vercel": bool(os.environ.get("VERCEL")),
     }

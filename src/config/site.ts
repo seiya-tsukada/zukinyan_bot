@@ -36,7 +36,9 @@ export const site = {
   hintMessage: 'ヒントをください', // バックエンドの system prompt / mock と揃える
   thinkingLabel: '考えています',
   note: 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。',
-  maxText: 500,
+  maxText: 4000,
+  /** スマホで、何回目の返事のあとに会話内へフリースペースを出すか（「答え」の印があればそちらを優先） */
+  inlineFreeSpaceAfterReplies: 2,
 
   /** フリースペース（添付1の位置）。PC では会話の右に常時、スマホでは答えのあとに会話内に出す */
   freeSpace: {

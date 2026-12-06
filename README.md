@@ -1,6 +1,6 @@
 # づきにゃんAI by Ashitamohare
 
-組織・マネジメント・評価の悩みに、問いかけで「気づき」を届けるAIチャット。
+OpenRouter 経由の汎用LLM（既定: Claude Opus）と、連続して会話できるAIチャット。
 参考: [マネ型AI by EVeM](https://evem.co.jp/emo/chat/) の構成を踏襲し、トンマナは [アシタモハレ](https://www.ashitamo80.com/) に合わせています。
 
 | | |
@@ -30,9 +30,9 @@ npm run dev            # http://localhost:5173
 1. GitHub に push し、Vercel で Import（Framework は自動で Vite）
 2. Project Settings > Environment Variables に設定
    - `OPENROUTER_API_KEY`（必須）
-   - `OPENROUTER_MODEL`（任意。既定 `anthropic/claude-sonnet-4.5`）
+   - `OPENROUTER_MODEL`（任意。既定 `anthropic/claude-opus-5.5`）
    - そのほか `.env.example` のキーは任意
-3. Deploy。`vercel.json` で `/api/*` を `api/index.py` に送ります
+3. Deploy。`vercel.json` で `/api/*` を `api/index.py` に送ります（Opus の長い返事に備えて関数の上限時間は300秒）
 
 ## 差し替えポイント
 
@@ -41,7 +41,8 @@ npm run dev            # http://localhost:5173
 | ヘッダー右のリンク（添付2の位置） | `src/config/site.ts` の `headerLinks`（`href: null` の間は点線で場所だけ表示） |
 | フリースペース（添付1の位置） | `src/config/site.ts` の `freeSpace`（画像・見出し・本文・補足・ボタン2つ）。PCでは右カラムに常時、スマホでは答えのあとに会話内に表示 |
 | 最初の悩みの例 | `src/data/concerns.ts` |
-| づきにゃんの人格・会話の進め方 | `api/_zukinyan/prompts/system.md` |
+| AIへの指示 | `api/_zukinyan/prompts/generic.md`（汎用・既定）／`coach.md`（問いかけ型の相談）。`PROMPT_PROFILE` で切り替え |
+| 使うモデル | 環境変数 `OPENROUTER_MODEL`（例: `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`） |
 | 色・フォント | `src/styles.css` 冒頭の CSS 変数（ashitamo80.com と同じ値、ダークモード対応） |
 
 ## 3rd party（モック実装・差し替え可能）
@@ -57,7 +58,10 @@ npm run dev            # http://localhost:5173
 AI には次の書式で返すよう指示し、バックエンド（`api/_zukinyan/parser.py`）が画面用のイベントに変換して NDJSON でストリーミングします。
 
 - ヒントの選択肢: 1行ずつ `<<OPT>> 選択肢`
-- 最終的な答え: 1行目に `<<ANSWER>>`（スマホではこのあとにフリースペースを表示し、以降ヒントボタンは出さない）
+- 最終的な答え（`coach` のみ）: 1行目に `<<ANSWER>>`
+- それ以外の本文は Markdown として表示（見出し・箇条書き・表・コード・引用）
+
+スマホでは、`<<ANSWER>>` の付いた返事、無ければ2回目の返事のあとに、会話の中へフリースペースを1回出します（`src/config/site.ts` の `inlineFreeSpaceAfterReplies`）。
 
 ```
 POST /api/chat  {"messages":[{"role":"user","content":"..."}]}
