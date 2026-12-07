@@ -25,6 +25,19 @@ npm run dev            # http://localhost:5173
 - `OPENROUTER_API_KEY` が空ならモック応答（問い → ヒント → 答え の台本）で全画面を確認できます。
 - 状態確認: http://localhost:5173/api/health ／ API ドキュメント: http://localhost:5173/api/docs
 
+### デバッグ出力（ローカル限定）
+
+`npm run dev` で起動したときだけ、`[api]` のターミナルに `[debug ... req=xxxx]` 付きで次を出します（Vercel 上では常に無効）。
+
+- 起動時の設定（プロバイダ・モデル・temperature・max_tokens・プロンプト。APIキーは伏せ字）
+- 受けたリクエスト（件数・最後の発言）と、履歴の切り詰め結果
+- OpenRouter へ送る URL・ヘッダー（伏せ字）・payload（システムプロンプトと会話履歴をそのまま）
+- OpenRouter からの HTTP ステータス・主要ヘッダー・エラー本文
+- 返ってきた本文全体、生成ID・実際のモデル/プロバイダ・finish_reason・usage・最初の1文字までの時間・合計時間
+- 画面に出す選択肢 / `<<ANSWER>>` の判定、エラー時のスタックトレース
+
+`.env.local` の `DEBUG_LOG` で切り替え: `1`（既定）/ `raw`（SSE の生データも出す）/ `0`（出さない）。
+
 ## Vercel にデプロイ
 
 1. GitHub に push し、Vercel で Import（Framework は自動で Vite）
