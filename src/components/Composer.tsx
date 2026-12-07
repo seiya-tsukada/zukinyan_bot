@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { site } from '../config/site';
-import { SendIcon, StopIcon } from './Marks';
+import { MicIcon, SendIcon, StopIcon } from './Marks';
+import { useSpeechInput } from '../lib/speech';
+import { track } from '../lib/analytics';
 
 export type ComposerHandle = { focus: () => void };
 
@@ -18,6 +20,27 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
 
   useImperativeHandle(ref, () => ({ focus: () => area.current?.focus() }), []);
 
+  const speech = useSpeechInput({ onText: setValue });
+
+  // AIが回答し始めたら音声入力は止める
+  useEffect(() => {
+    if (busy) speech.stop();
+  }, [busy, speech.stop]);
+
+  useEffect(() => {
+    if (speech.error) track('voice_error', { message: speech.error });
+  }, [speech.error]);
+
+  const toggleMic = () => {
+    if (speech.listening) {
+      speech.stop();
+      area.current?.focus();
+    } else {
+      track('voice_start', { started });
+      speech.start(value);
+    }
+  };
+
   // 入力に合わせて高さを伸ばす（最大5行程度）
   useEffect(() => {
     const el = area.current;
@@ -32,6 +55,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
 
   const submit = () => {
     if (!canSend) return;
+    speech.stop();
     onSend(text);
     setValue('');
   };
@@ -47,13 +71,14 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
       <label htmlFor="composer-input" className="visually-hidden">
         {started ? site.placeholderReply : site.placeholderFirst}
       </label>
-      <div className={`composer-row${over ? ' is-over' : ''}`}>
+      <div className={`composer-row${over ? ' is-over' : ''}${speech.listening ? ' is-listening' : ''}`}>
         <textarea
           id="composer-input"
           ref={area}
           rows={1}
           value={value}
-          placeholder={started ? site.placeholderReply : site.placeholderFirst}
+          placeholder={speech.listening ? '聞き取っています…' : started ? site.placeholderReply : site.placeholderFirst}
+          readOnly={speech.listening}
           onChange={(e) => setValue(e.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={() => setComposing(false)}
@@ -65,6 +90,18 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
           }}
           aria-describedby="composer-note"
         />
+        {speech.supported && !busy && (
+          <button
+            type="button"
+            className={`composer-mic${speech.listening ? ' is-on' : ''}`}
+            onClick={toggleMic}
+            aria-pressed={speech.listening}
+            aria-label={speech.listening ? '音声入力を止める' : '音声で入力する'}
+            title={speech.listening ? '音声入力を止める' : '音声で入力する'}
+          >
+            <MicIcon />
+          </button>
+        )}
         {busy ? (
           <button type="button" className="composer-send composer-stop" onClick={onStop} aria-label="回答を止める">
             <StopIcon />
@@ -76,7 +113,13 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
         )}
       </div>
       <p className="composer-note" id="composer-note">
-        {over ? (
+        {speech.error ? (
+          <span className="composer-over" role="alert">
+            {speech.error}
+          </span>
+        ) : speech.listening ? (
+          <span role="status">{site.voiceNote}</span>
+        ) : over ? (
           <span className="composer-over">
             {site.maxText}文字以内で入力してください（いま{value.length}文字）
           </span>

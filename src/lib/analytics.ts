@@ -9,7 +9,9 @@ export type TrackEvent =
   | 'chat_stop'
   | 'concern_reshuffle'
   | 'freespace_click'
-  | 'header_link_click';
+  | 'header_link_click'
+  | 'voice_start'
+  | 'voice_error';
 
 export interface Tracker {
   track(event: TrackEvent, params?: Record<string, unknown>): void;
