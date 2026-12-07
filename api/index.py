@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import AsyncIterator, Literal
 
@@ -29,6 +30,7 @@ from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.responses import JSONResponse, StreamingResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
+from _zukinyan import debug  # noqa: E402
 from _zukinyan.config import load_settings  # noqa: E402
 from _zukinyan.llm import ChatMessage, LLMError, create_llm  # noqa: E402
 from _zukinyan.parser import MarkerStreamParser  # noqa: E402
@@ -47,6 +49,21 @@ def _load_prompt(profile: str) -> str:
 
 
 SYSTEM_PROMPT = _load_prompt(settings.prompt_profile)
+
+if debug.ENABLED:
+    debug.log("debug log enabled (local only). DEBUG_LOG=0 で無効 / DEBUG_LOG=raw で SSE の生データも表示", {
+        "llm_provider": f"{settings.llm_provider} -> {settings.resolved_llm_provider}",
+        "openrouter_api_key": debug.mask(settings.openrouter_api_key),
+        "openrouter_model": settings.openrouter_model,
+        "openrouter_base_url": settings.openrouter_base_url,
+        "temperature": settings.temperature,
+        "max_tokens": settings.max_tokens,
+        "prompt_profile": settings.prompt_profile,
+        "system_prompt_chars": len(SYSTEM_PROMPT),
+        "max_user_text": settings.max_user_text,
+        "max_history": settings.max_history,
+        "rate_limit": f"{settings.rate_limit_provider} / {settings.rate_limit_per_minute} per min",
+    })
 
 app = FastAPI(title="zukinyan AI", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -91,7 +108,15 @@ def health() -> dict:
 
 @app.post("/api/chat")
 async def chat(body: ChatRequest, request: Request):
+    debug.new_request_id()
+    started = time.monotonic()
+    debug.log("POST /api/chat", {
+        "client": _client_key(request),
+        "messages": len(body.messages),
+        "last_user_text": body.messages[-1].content,
+    })
     if not rate_limiter.hit(_client_key(request)):
+        debug.log("rejected: RATE_LIMITED")
         return _error(429, "短い時間に送信が続いています。少し待ってからお試しください。", "RATE_LIMITED")
 
     last = body.messages[-1]
@@ -103,10 +128,17 @@ async def chat(body: ChatRequest, request: Request):
     try:
         llm = create_llm(settings)
     except LLMError as e:
+        debug.log(f"rejected: {e.code}", str(e))
         return _error(503, str(e), e.code)
 
     messages: list[ChatMessage] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages += [{"role": m.role, "content": m.content} for m in _trim(body.messages)]
+    trimmed = _trim(body.messages)
+    messages += [{"role": m.role, "content": m.content} for m in trimmed]
+    debug.log(f"LLM provider={llm.name} model={llm.model}", {
+        "history_sent": f"{len(trimmed)} / {len(body.messages)}（MAX_HISTORY={settings.max_history}）",
+    })
+    if debug.ENABLED and llm.name != "openrouter":
+        debug.log("messages (mock には送信されません)", messages)
 
     async def events() -> AsyncIterator[bytes]:
         parser = MarkerStreamParser()
@@ -120,15 +152,27 @@ async def chat(body: ChatRequest, request: Request):
                     yield line(event)
             for event in parser.flush():
                 yield line(event)
+            debug.log("done", {
+                "answer_marker": parser.answer,
+                "options": parser.options,
+                "elapsed_ms": int((time.monotonic() - started) * 1000),
+            })
             yield line({"t": "done", "answer": parser.answer})
         except LLMError as e:
+            debug.log(f"error: {e.code}", f"{e}\n{e.__cause__ or ''}".strip())
             yield line({"t": "error", "v": str(e), "code": e.code})
         except httpx.TimeoutException:
+            debug.exception("error: TIMEOUT")
             yield line({"t": "error", "v": "AIの応答が遅れています。もう一度お試しください。", "code": "TIMEOUT"})
         except httpx.HTTPError:
+            debug.exception("error: UPSTREAM_UNREACHABLE")
             yield line({"t": "error", "v": "AIに接続できませんでした。もう一度お試しください。", "code": "UPSTREAM_UNREACHABLE"})
         except Exception:  # noqa: BLE001
+            debug.exception("error: INTERNAL")
             yield line({"t": "error", "v": "うまく答えられませんでした。もう一度お試しください。", "code": "INTERNAL"})
+        finally:
+            if debug.ENABLED and sys.exc_info()[0] is not None:
+                debug.log("stream closed early (ブラウザ側で中断された可能性)")
 
     return StreamingResponse(
         events(),
