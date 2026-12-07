@@ -36,6 +36,8 @@ export const site = {
   hintMessage: 'ヒントをください', // バックエンドの system prompt / mock と揃える
   thinkingLabel: '考えています',
   note: 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。',
+  // 音声入力中に note の代わりに出す。認識はブラウザの音声認識サービス（Chrome は Google、Safari は Apple）で行われる
+  voiceNote: '聞き取り中です。もう一度マイクを押すと止まります。音声はブラウザの音声認識サービスで文字にします。',
   maxText: 4000,
   /** スマホで、何回目の返事のあとに会話内へフリースペースを出すか（「答え」の印があればそちらを優先） */
   inlineFreeSpaceAfterReplies: 2,
