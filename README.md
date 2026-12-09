@@ -1,4 +1,4 @@
-# HR AIパートナー by アシタモハレ
+# アシタモハレ HR AIコンパス
 
 OpenRouter 経由の汎用LLM（既定: Claude Opus）と、連続して会話できるAIチャット。
 参考: [マネ型AI by EVeM](https://evem.co.jp/emo/chat/) の構成を踏襲し、トンマナは [アシタモハレ](https://www.ashitamo80.com/) に合わせています。

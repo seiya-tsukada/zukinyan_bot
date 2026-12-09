@@ -18,7 +18,7 @@ export function Header({ onHome }: { onHome: () => void }) {
         >
           <ZukiMark size={30} className="brand-mark" />
           <span className="brand-title">{site.title}</span>
-          <span className="brand-by">{site.by}</span>
+          {site.by && <span className="brand-by">{site.by}</span>}
         </a>
         <nav className="header-links" aria-label="サイト内リンク">
           {site.headerLinks.map((slot, i) => (
