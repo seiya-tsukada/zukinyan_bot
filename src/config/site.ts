@@ -18,9 +18,10 @@ export type FreeSpaceContent = {
 };
 
 export const site = {
-  title: 'HR AIパートナー',
-  by: 'by アシタモハレ',
-  documentTitle: 'HR AIパートナー by アシタモハレ',
+  title: 'アシタモハレ HR AIコンパス',
+  /** タイトルの後ろに小さく添える文字。空文字なら出さない */
+  by: '',
+  documentTitle: 'アシタモハレ HR AIコンパス',
 
   /** ヘッダー右のリンク（添付2の位置）。後でリンクを付ける */
   headerLinks: [
