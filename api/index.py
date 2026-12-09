@@ -1,4 +1,4 @@
-"""づきにゃんAI のバックエンド（FastAPI）。
+"""HR AIパートナー のバックエンド（FastAPI）。
 
 - Vercel: vercel.json の rewrites で /api/* をこの関数に送る
 - ローカル: `npm run dev` が uvicorn で起動する（http://127.0.0.1:8000）
@@ -65,7 +65,7 @@ if debug.ENABLED:
         "rate_limit": f"{settings.rate_limit_provider} / {settings.rate_limit_per_minute} per min",
     })
 
-app = FastAPI(title="zukinyan AI", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="HR AI Partner", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
 class InMessage(BaseModel):
