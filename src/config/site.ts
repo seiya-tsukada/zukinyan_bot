@@ -18,9 +18,9 @@ export type FreeSpaceContent = {
 };
 
 export const site = {
-  title: 'づきにゃんAI',
-  by: 'by Ashitamohare',
-  documentTitle: 'づきにゃんAI by Ashitamohare',
+  title: 'HR AIパートナー',
+  by: 'by アシタモハレ',
+  documentTitle: 'HR AIパートナー by アシタモハレ',
 
   /** ヘッダー右のリンク（添付2の位置）。後でリンクを付ける */
   headerLinks: [
@@ -35,7 +35,8 @@ export const site = {
   hintLabel: 'ヒントをもらう',
   hintMessage: 'ヒントをください', // バックエンドの system prompt / mock と揃える
   thinkingLabel: '考えています',
-  note: 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。',
+  /** 1要素 = 1行。行頭をそろえて改行して表示する */
+  note: ['安心安全にご利用いただけます。', 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。'],
   // 音声入力中に note の代わりに出す。認識はブラウザの音声認識サービス（Chrome は Google、Safari は Apple）で行われる
   voiceNote: '聞き取り中です。もう一度マイクを押すと止まります。音声はブラウザの音声認識サービスで文字にします。',
   maxText: 4000,

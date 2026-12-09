@@ -124,7 +124,11 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ st
             {site.maxText}文字以内で入力してください（いま{value.length}文字）
           </span>
         ) : (
-          site.note
+          site.note.map((line) => (
+            <span key={line} className="composer-note-line">
+              {line}
+            </span>
+          ))
         )}
       </p>
     </form>

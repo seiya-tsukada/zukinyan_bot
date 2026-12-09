@@ -54,7 +54,7 @@ def load_settings() -> Settings:
         openrouter_model=os.environ.get("OPENROUTER_MODEL", "anthropic/claude-opus-5.5").strip(),
         openrouter_base_url=os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/"),
         app_url=os.environ.get("APP_URL", "http://localhost:5173"),
-        app_title=os.environ.get("APP_TITLE", "zukinyan AI by Ashitamohare"),
+        app_title=os.environ.get("APP_TITLE", "HR AI Partner by Ashitamohare"),
         temperature=temperature,
         max_tokens=_int("LLM_MAX_TOKENS", 4096),
         prompt_profile=os.environ.get("PROMPT_PROFILE", "generic").strip().lower(),
