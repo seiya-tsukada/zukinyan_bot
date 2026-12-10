@@ -3,8 +3,8 @@
 // カードは必ずどれかの見立てに属するので、どのカードから始めても結論サマリが出る。
 import data from '../../shared/playbooks.json';
 
-/** 結論サマリの4行。**…** で囲んだ語句は回答と同じマーカーで強調する */
-export type Summary = { diagnosis: string; rational: string; irrational: string; firstStep: string };
+/** 結論サマリの3行。**…** で囲んだ語句は回答と同じマーカーで強調する */
+export type Summary = { diagnosis: string; rational: string; irrational: string };
 export type Playbook = { id: string; topic: string; cards?: string[]; summary: Summary };
 
 /** カード1枚と、その見立て */

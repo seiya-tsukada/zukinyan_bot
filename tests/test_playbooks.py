@@ -47,7 +47,7 @@ def test_generic_prompt_gets_all_playbooks():
 
 def test_render_skips_missing_optional_fields():
     pb = {"id": "x", "topic": "T",
-          "summary": {"diagnosis": "d", "rational": "r", "irrational": "i", "firstStep": "f"},
+          "summary": {"diagnosis": "d", "rational": "r", "irrational": "i"},
           "prompt": {"diagnosis": "d", "rational": "r", "irrational": "i"}}
     assert render_playbooks([pb]) == (
         '<playbooks>\n<playbook topic="T">\n見立て: d\n合理の一手: r\n非合理の視点: i\n</playbook>\n</playbooks>'
@@ -62,8 +62,7 @@ def test_prompt_without_placeholder_is_unchanged():
     lambda pb: pb["prompt"].pop("irrational"),
     lambda pb: pb["summary"].pop("rational"),
     lambda pb: pb["summary"].pop("diagnosis"),
-    lambda pb: pb["summary"].pop("firstStep"),
-    lambda pb: pb["summary"].__setitem__("firstStep", "**閉じ忘れ"),
+    lambda pb: pb["summary"].__setitem__("diagnosis", "**閉じ忘れ"),
     lambda pb: pb["summary"].__setitem__("typo", "x"),
     lambda pb: pb["prompt"].__setitem__("typo", "x"),
     lambda pb: pb.pop("id"),

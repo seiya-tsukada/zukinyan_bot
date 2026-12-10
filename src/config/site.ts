@@ -35,7 +35,6 @@ export const site = {
     diagnosisLabel: '見立て',
     rationalLabel: '合理の一手',
     irrationalLabel: '非合理の視点',
-    firstStepLabel: '明日の一歩',
   },
   placeholderFirst: '自分で悩みを書く',
   placeholderReply: '自分で返信を書く',
