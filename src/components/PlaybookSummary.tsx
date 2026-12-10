@@ -11,7 +11,7 @@ function Marked({ text }: { text: string }) {
 }
 
 // 悩みのカードから始めた相談で、最初の返事の前に出す結論サマリ。
-// 回答と同じ順番（見立て → 合理の一手 → 非合理の視点 → 一歩）で、回答と同じ枠・マーカーで出す
+// 回答と同じ順番（見立て → 合理の一手 → 非合理の視点）で、回答と同じ枠・マーカーで出す
 export function PlaybookSummary({ concern }: { concern: Concern }) {
   const s = site.summary;
   const pv = concern.playbook.summary;
@@ -19,7 +19,6 @@ export function PlaybookSummary({ concern }: { concern: Concern }) {
     ['diagnosis', s.diagnosisLabel, pv.diagnosis],
     ['rational', s.rationalLabel, pv.rational],
     ['irrational', s.irrationalLabel, pv.irrational],
-    ['first-step', s.firstStepLabel, pv.firstStep],
   ];
   return (
     <section className="summary" aria-label={s.label}>

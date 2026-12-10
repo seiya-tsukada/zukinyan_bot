@@ -21,9 +21,9 @@ PROMPT_FIELDS: list[tuple[str, str]] = [
     ("avoid", "避けること"),
 ]
 REQUIRED_PROMPT_FIELDS = ("diagnosis", "rational", "irrational")
-# 会話の頭に出す結論サマリ（画面用の短い4行）。
+# 会話の頭に出す結論サマリ（画面用の短い3行）。
 # **…** で囲んだ語句は、回答と同じマーカーで強調して表示する
-SUMMARY_FIELDS = ("diagnosis", "rational", "irrational", "firstStep")
+SUMMARY_FIELDS = ("diagnosis", "rational", "irrational")
 
 
 def load_playbooks(path: Path = PLAYBOOKS_PATH) -> list[dict[str, Any]]:
