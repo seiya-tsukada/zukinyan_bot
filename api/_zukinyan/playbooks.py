@@ -21,6 +21,9 @@ PROMPT_FIELDS: list[tuple[str, str]] = [
     ("avoid", "避けること"),
 ]
 REQUIRED_PROMPT_FIELDS = ("diagnosis", "rational", "irrational")
+# 画面用の短い見本（会話の頭の結論サマリは4つとも、PC の右カラムは rational と irrational を使う）。
+# **…** で囲んだ語句は、回答と同じマーカーで強調して表示する
+PREVIEW_FIELDS = ("diagnosis", "rational", "irrational", "firstStep")
 
 
 def load_playbooks(path: Path = PLAYBOOKS_PATH) -> list[dict[str, Any]]:
@@ -49,9 +52,14 @@ def validate(playbooks: list[dict[str, Any]]) -> None:
         if unknown:
             raise ValueError(f"{where}: prompt に知らない項目があります: {sorted(unknown)}")
         preview = pb.get("preview") or {}
-        for key in ("rational", "irrational"):
+        for key in PREVIEW_FIELDS:
             if not preview.get(key):
                 raise ValueError(f"{where}: preview.{key} がありません")
+            if preview[key].count("**") % 2:
+                raise ValueError(f"{where}: preview.{key} の ** が閉じていません")
+        unknown = set(preview) - set(PREVIEW_FIELDS)
+        if unknown:
+            raise ValueError(f"{where}: preview に知らない項目があります: {sorted(unknown)}")
 
 
 def render_playbooks(playbooks: list[dict[str, Any]]) -> str:

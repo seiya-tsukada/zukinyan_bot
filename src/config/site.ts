@@ -35,9 +35,14 @@ export const site = {
     /** 句ごとに区切ると、収まらないときだけその位置で折り返す */
     lead: ['正しい答えと、人の気持ち。', '両方から考えます。'],
     exampleLabel: (topic: string) => `たとえば「${topic}」なら`,
+    diagnosisLabel: '見立て',
     rationalLabel: '合理の一手',
     irrationalLabel: '非合理の視点',
-    hint: '左の悩みのカードを押すと、この視点で相談できます',
+    firstStepLabel: '明日の一歩',
+    /** 相談を始める前、見本を押すと相談できることを示す一言 */
+    ctaLabel: '人事AIに相談する',
+    /** 悩みのカードから始めた相談で、最初の返事の前に出す結論サマリの見出し */
+    summaryLabel: 'まずは結論から',
   },
   placeholderFirst: '自分で悩みを書く',
   placeholderReply: '自分で返信を書く',
