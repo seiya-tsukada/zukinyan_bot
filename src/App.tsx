@@ -65,6 +65,7 @@ export default function App() {
   // スマホで会話の中にフリースペースを出す位置（1回だけ）: 「答え」の印が付いた返事、
   // それが無ければ N 回目に書き終わった返事のあと
   const inlineFreeSpaceAt = (() => {
+    if (!site.showInlineFreeSpace) return undefined;
     const done = messages.filter((m): m is BotMsg => m.role === 'assistant' && m.status === 'done');
     return (done.find((m) => m.answer) ?? done[site.inlineFreeSpaceAfterReplies - 1])?.id;
   })();

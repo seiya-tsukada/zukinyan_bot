@@ -53,7 +53,7 @@ npm run dev            # http://localhost:5173
 |---|---|
 | ヘッダー右のリンク | `src/config/site.ts` の `headerLinks`（いまは空で非表示。足すと表示され、`href: null` の間は点線で場所だけ表示） |
 | PCの右カラム（合理 × 非合理の見本） | 見出し・ラベルは `src/config/site.ts` の `preview`、見本の中身は `shared/playbooks.json`（下の「悩みごとの見立てを追加する」） |
-| フリースペース | `src/config/site.ts` の `freeSpace`（画像・見出し・本文・補足・ボタン2つ）。スマホで答えのあとに会話内に表示 |
+| フリースペース | `src/config/site.ts` の `freeSpace`（画像・見出し・本文・補足・ボタン2つ）。`showInlineFreeSpace: true` にすると、右カラムが出ない幅（1080px未満）で答えのあとに会話内に表示（いまは `false` で非表示） |
 | 最初の悩みのカード | `shared/playbooks.json` の各見立ての `cards` |
 | AIへの指示 | `api/_zukinyan/prompts/generic.md`（汎用・既定）／`coach.md`（問いかけ型の相談）。`PROMPT_PROFILE` で切り替え。`{{PLAYBOOKS}}` の位置に `shared/playbooks.json` の見立てが入る |
 | 使うモデル | 環境変数 `OPENROUTER_MODEL`（例: `anthropic/claude-opus-5.5`, `anthropic/claude-sonnet-5.5`） |
@@ -132,7 +132,7 @@ AI には次の書式で返すよう指示し、バックエンド（`api/_zukin
 - 最終的な答え（`coach` のみ）: 1行目に `<<ANSWER>>`
 - それ以外の本文は Markdown として表示（見出し・箇条書き・表・コード・引用）
 
-スマホでは、`<<ANSWER>>` の付いた返事、無ければ2回目の返事のあとに、会話の中へフリースペースを1回出します（`src/config/site.ts` の `inlineFreeSpaceAfterReplies`）。
+`showInlineFreeSpace` が `true` のとき、右カラムが出ない幅では、`<<ANSWER>>` の付いた返事、無ければ2回目の返事のあとに、会話の中へフリースペースを1回出します（`src/config/site.ts` の `inlineFreeSpaceAfterReplies`）。
 
 ```
 POST /api/chat  {"messages":[{"role":"user","content":"..."}]}
