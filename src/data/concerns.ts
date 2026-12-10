@@ -1,17 +1,16 @@
-// 最初の画面に出す「悩みの例」。3つずつランダムに出し、「ほかの悩みを見る」で入れ替える。
-export type Concern = { id: string; text: string };
+// 最初の画面に出す「悩みのカード」と、右側に出す見本。中身は shared/playbooks.json にまとめている
+// （同じ JSON をバックエンドも読み、AI への指示の「悩みごとの見立て」に使う）。追加のしかたは README を参照。
+// カードは必ずどれかの見立てに属するので、どのカードでも右側に「合理 × 非合理」の見本が出る。
+import data from '../../shared/playbooks.json';
 
-export const concerns: Concern[] = [
-  { id: 'c01', text: '部署をまたぐ仕事で、誰が責任者か分からない' },
-  { id: 'c02', text: '会議で意見が出ず、いつも自分ばかり話している' },
-  { id: 'c03', text: '同じメンバーに同じ仕事を任せ続けていて、変えられない' },
-  { id: 'c04', text: '評価面談で、何を伝えればいいか分からない' },
-  { id: 'c05', text: '頑張っている人ほど評価に不満を持っている' },
-  { id: 'c06', text: '目標を立てても、途中で誰も見なくなる' },
-  { id: 'c07', text: '任せた仕事が、結局自分に戻ってくる' },
-  { id: 'c08', text: '年上の部下に、どう指示を出せばいいか迷う' },
-  { id: 'c09', text: '1on1が雑談で終わってしまう' },
-  { id: 'c10', text: '新しい制度を入れても、現場が動かない' },
-  { id: 'c11', text: '判断を先延ばしにして、チームの仕事が止まっている' },
-  { id: 'c12', text: 'AIを入れたいが、何から手をつければいいか分からない' },
-];
+export type Preview = { rational: string; irrational: string };
+export type Playbook = { id: string; topic: string; cards?: string[]; preview: Preview };
+
+/** カード1枚と、右側に出す見立て */
+export type Concern = { id: string; text: string; playbook: Playbook };
+
+const playbooks = data.playbooks as Playbook[];
+
+export const concerns: Concern[] = playbooks.flatMap((pb) =>
+  (pb.cards ?? []).map((text, i) => ({ id: `${pb.id}#${i}`, text, playbook: pb })),
+);
