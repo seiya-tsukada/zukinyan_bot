@@ -5,14 +5,15 @@ import { Header } from './components/Header';
 import { Intro } from './components/Intro';
 import { Arrow, ZukiMark } from './components/Marks';
 import { Markdown } from './components/Markdown';
-import { PlaybookPreview } from './components/PlaybookPreview';
+import { PlaybookPreview, PlaybookSummary } from './components/PlaybookPreview';
 import { Thinking } from './components/Thinking';
 import { site } from './config/site';
 import type { Concern } from './data/concerns';
 import { track } from './lib/analytics';
 import { ChatApiError, streamChat, type ApiMessage } from './lib/api';
 
-type UserMsg = { id: string; role: 'user'; text: string };
+// concern: 悩みのカード（または右の見本）から始めた発言。最初の返事の前に結論サマリを出す
+type UserMsg = { id: string; role: 'user'; text: string; concern?: Concern };
 type BotMsg = {
   id: string;
   role: 'assistant';
@@ -148,9 +149,9 @@ export default function App() {
     }
   }, []);
 
-  const send = (text: string, kind: 'typed' | 'concern' | 'option' | 'hint') => {
+  const send = (text: string, kind: 'typed' | 'concern' | 'preview' | 'option' | 'hint', concern?: Concern) => {
     if (busy) return;
-    const user: UserMsg = { id: uid(), role: 'user', text };
+    const user: UserMsg = { id: uid(), role: 'user', text, concern };
     let history = messages;
     if (kind === 'option' && last?.role === 'assistant') {
       history = messages.map((m) => (m.id === last.id ? { ...(m as BotMsg), chosen: text } : m));
@@ -187,18 +188,23 @@ export default function App() {
         <main className={`chat${started ? ' is-started' : ''}`}>
           <div className="chat-body">
             {!started && (
-              <Intro onPick={(c) => send(c.text, 'concern')} active={activeConcern} onActive={showPreview} />
+              <Intro onPick={(c) => send(c.text, 'concern', c)} active={activeConcern} onActive={showPreview} />
             )}
 
             {started && (
               <ol className="log" aria-live="polite">
                 {messages.map((m, idx) => {
                   if (m.role === 'user') {
-                    return (
+                    return [
                       <li key={m.id} className="msg msg--user">
                         <p className="bubble">{m.text}</p>
-                      </li>
-                    );
+                      </li>,
+                      m.concern && (
+                        <li key={`${m.id}-summary`} className="msg msg--summary">
+                          <PlaybookSummary concern={m.concern} />
+                        </li>
+                      ),
+                    ];
                   }
                   const isLast = idx === messages.length - 1;
                   const thinking = m.status === 'streaming' && !m.text && !m.options.length;
@@ -274,7 +280,11 @@ export default function App() {
 
         <aside className="aside" aria-label="ご案内">
           <div className="aside-sticky">
-            <PlaybookPreview concern={activeConcern} started={started} />
+            <PlaybookPreview
+              concern={activeConcern}
+              started={started}
+              onPick={(c) => send(c.text, 'preview', c)}
+            />
           </div>
         </aside>
       </div>

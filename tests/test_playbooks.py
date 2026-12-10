@@ -46,7 +46,8 @@ def test_generic_prompt_gets_all_playbooks():
 
 
 def test_render_skips_missing_optional_fields():
-    pb = {"id": "x", "topic": "T", "preview": {"rational": "r", "irrational": "i"},
+    pb = {"id": "x", "topic": "T",
+          "preview": {"diagnosis": "d", "rational": "r", "irrational": "i", "firstStep": "f"},
           "prompt": {"diagnosis": "d", "rational": "r", "irrational": "i"}}
     assert render_playbooks([pb]) == (
         '<playbooks>\n<playbook topic="T">\n見立て: d\n合理の一手: r\n非合理の視点: i\n</playbook>\n</playbooks>'
@@ -60,6 +61,10 @@ def test_prompt_without_placeholder_is_unchanged():
 @pytest.mark.parametrize("breaker", [
     lambda pb: pb["prompt"].pop("irrational"),
     lambda pb: pb["preview"].pop("rational"),
+    lambda pb: pb["preview"].pop("diagnosis"),
+    lambda pb: pb["preview"].pop("firstStep"),
+    lambda pb: pb["preview"].__setitem__("firstStep", "**閉じ忘れ"),
+    lambda pb: pb["preview"].__setitem__("typo", "x"),
     lambda pb: pb["prompt"].__setitem__("typo", "x"),
     lambda pb: pb.pop("id"),
 ])
