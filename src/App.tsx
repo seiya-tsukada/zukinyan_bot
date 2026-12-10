@@ -5,14 +5,14 @@ import { Header } from './components/Header';
 import { Intro } from './components/Intro';
 import { Arrow, ZukiMark } from './components/Marks';
 import { Markdown } from './components/Markdown';
-import { PlaybookPreview, PlaybookSummary } from './components/PlaybookPreview';
+import { PlaybookSummary } from './components/PlaybookSummary';
 import { Thinking } from './components/Thinking';
 import { site } from './config/site';
 import type { Concern } from './data/concerns';
 import { track } from './lib/analytics';
 import { ChatApiError, streamChat, type ApiMessage } from './lib/api';
 
-// concern: 悩みのカード（または右の見本）から始めた発言。最初の返事の前に結論サマリを出す
+// concern: 悩みのカードから始めた発言。最初の返事の前に結論サマリを出す
 type UserMsg = { id: string; role: 'user'; text: string; concern?: Concern };
 type BotMsg = {
   id: string;
@@ -45,15 +45,6 @@ export default function App() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-  // 右側の見本に出している悩み。相談を始めたあとも、選んだカードの見本を残す
-  const [activeConcern, setActiveConcern] = useState<Concern | null>(null);
-  const previewIdRef = useRef<string | null>(null);
-  const showPreview = useCallback((c: Concern) => {
-    if (previewIdRef.current === c.id) return;
-    previewIdRef.current = c.id;
-    setActiveConcern(c);
-    track('preview_view', { playbook: c.playbook.id });
-  }, []);
   const abortRef = useRef<AbortController | null>(null);
   const composerRef = useRef<ComposerHandle>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -63,7 +54,7 @@ export default function App() {
   const answered = messages.some((m) => m.role === 'assistant' && m.answer);
   const last = messages[messages.length - 1];
 
-  // スマホで会話の中にフリースペースを出す位置（1回だけ）: 「答え」の印が付いた返事、
+  // 会話の中にフリースペースを出す位置（1回だけ）: 「答え」の印が付いた返事、
   // それが無ければ N 回目に書き終わった返事のあと
   const inlineFreeSpaceAt = (() => {
     if (!site.showInlineFreeSpace) return undefined;
@@ -149,7 +140,7 @@ export default function App() {
     }
   }, []);
 
-  const send = (text: string, kind: 'typed' | 'concern' | 'preview' | 'option' | 'hint', concern?: Concern) => {
+  const send = (text: string, kind: 'typed' | 'concern' | 'option' | 'hint', concern?: Concern) => {
     if (busy) return;
     const user: UserMsg = { id: uid(), role: 'user', text, concern };
     let history = messages;
@@ -188,7 +179,7 @@ export default function App() {
         <main className={`chat${started ? ' is-started' : ''}`}>
           <div className="chat-body">
             {!started && (
-              <Intro onPick={(c) => send(c.text, 'concern', c)} active={activeConcern} onActive={showPreview} />
+              <Intro onPick={(c) => send(c.text, 'concern', c)} />
             )}
 
             {started && (
@@ -245,7 +236,7 @@ export default function App() {
                           </div>
                         </div>
                       )}
-                      {/* スマホでは答えのあとに、会話の中でフリースペースを出す */}
+                      {/* 答えのあとに、会話の中でフリースペースを出す */}
                       {m.id === inlineFreeSpaceAt && <FreeSpace place="inline" />}
                     </li>
                   );
@@ -278,15 +269,6 @@ export default function App() {
           </div>
         </main>
 
-        <aside className="aside" aria-label="ご案内">
-          <div className="aside-sticky">
-            <PlaybookPreview
-              concern={activeConcern}
-              started={started}
-              onPick={(c) => send(c.text, 'preview', c)}
-            />
-          </div>
-        </aside>
       </div>
     </div>
   );

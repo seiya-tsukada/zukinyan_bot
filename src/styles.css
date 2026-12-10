@@ -95,17 +95,7 @@ a.header-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .header-link.is-placeholder { border-bottom: 1px dashed var(--line-strong); }
 
 /* ---------- レイアウト ---------- */
-.layout {
-  max-width: var(--wrap); margin: 0 auto; padding: 0 24px;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px;
-}
-.aside { display: none; }
-@media (min-width: 1080px) {
-  .layout { grid-template-columns: minmax(0, 1fr) 300px; }
-  .aside { display: block; padding-top: 40px; }
-  .aside-sticky { position: sticky; top: calc(var(--header-h) + 32px); }
-  .free-space--inline { display: none; }
-}
+.layout { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 
 .chat {
   width: 100%; max-width: var(--chat); margin: 0 auto;
@@ -344,31 +334,9 @@ a.free-space-secondary:hover span { text-decoration: underline; text-underline-o
 .msg-stopped { margin: .6em 0 0; font-size: 12px; color: var(--muted); }
 .composer-stop { opacity: 1 !important; }
 
-/* ---------- 右カラムの見本（合理 × 非合理） ---------- */
-.preview { text-align: left; }
-.preview-mission { margin: 0 0 8px; font-family: var(--f-display); font-weight: 600; font-size: 20px; line-height: 1.6; letter-spacing: .08em; }
-.preview-lead { margin: 0 0 22px; font-size: 13px; color: var(--muted); line-height: 1.8; }
-.preview-lead span { display: inline-block; }
-.preview-example { animation: rise .25s ease both; }
-.preview-tag { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--tick-ink); }
-.preview-card { display: block; width: 100%; padding: 0; text-align: left; background: none; border: 0; border-radius: var(--r-ctl); color: inherit; font: inherit; }
-.preview-card.is-pickable { cursor: pointer; transition: transform .15s ease; }
-.preview-card.is-pickable:hover { transform: translateY(-2px); }
-.preview-card.is-pickable:hover .preview-block { box-shadow: 0 6px 18px -12px rgba(36, 34, 31, .5); }
-.preview-card.is-pickable:focus-visible { outline: 2px solid var(--tick); outline-offset: 4px; }
-/* 左の悩みのカード（塗りの箱）と見分けるため、箱にせず下線つきの文字リンクにする */
-.preview-cta { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0 2px; padding: 2px 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--tick); }
-.preview-cta .tick { transition: transform .15s ease; }
-.preview-card.is-pickable:hover .preview-cta { color: var(--tick-ink); }
-.preview-card.is-pickable:hover .preview-cta .tick { transform: translateX(3px); }
-.preview-block { display: block; margin-bottom: 10px; padding: 14px 16px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); }
-/* 真ん中のカード（塗り）と区別するため、塗らずに線だけで示す */
-.preview-block--irrational { border-color: var(--tick); }
-.preview-label { display: block; margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
-.preview-block--irrational .preview-label { color: var(--tick-ink); }
-.preview-text { display: block; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.85; }
-
-/* 会話の頭の結論サマリ。回答（.is-answer）と同じ枠・同じマーカーで、回答の目次として読めるようにする */
+/* ---------- 会話の頭の結論サマリ ---------- */
+.summary-tag { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--tick-ink); }
+/* 回答（.is-answer）と同じ枠・同じマーカーで、回答の目次として読めるようにする */
 .summary-box { margin: 0; padding: 4px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .summary-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .summary-row:first-child { border-top: 0; }
@@ -381,4 +349,3 @@ a.free-space-secondary:hover span { text-decoration: underline; text-underline-o
 }
 /* 回答の太字（.msg-text strong）と同じマーカー */
 .marked { font-weight: 700; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--tick) 45%, transparent) 62%); }
-.intro-option.is-active { border-color: var(--tick); }

@@ -6,7 +6,7 @@ import { Arrow } from './Marks';
 const phrases = (list: readonly string[]) => list.map((p, i) => <span key={i}>{p}</span>);
 
 // 添付1の位置。中身は後で差し込むフリースペース（構成: 画像 / 見出し / 本文 / 区切り / 補足 / メインボタン / サブリンク）
-export function FreeSpace({ place }: { place: 'aside' | 'inline' }) {
+export function FreeSpace({ place }: { place: 'inline' }) {
   const fs = site.freeSpace;
   return (
     <section className={`free-space free-space--${place}`} aria-label="ご案内">

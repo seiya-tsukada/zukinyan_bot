@@ -1,6 +1,6 @@
 """悩みごとの見立て（playbook）を shared/playbooks.json から読み、プロンプトに差し込む。
 
-同じ JSON をフロントエンドも読み、最初の画面の「悩みのカード」と右側の見本に使う。
+同じ JSON をフロントエンドも読み、最初の画面の「悩みのカード」と会話の頭の結論サマリに使う。
 追加・編集のしかたは README の「悩みごとの見立てを追加する」を参照。
 """
 from __future__ import annotations
@@ -21,9 +21,9 @@ PROMPT_FIELDS: list[tuple[str, str]] = [
     ("avoid", "避けること"),
 ]
 REQUIRED_PROMPT_FIELDS = ("diagnosis", "rational", "irrational")
-# 画面用の短い見本（会話の頭の結論サマリは4つとも、PC の右カラムは rational と irrational を使う）。
+# 会話の頭に出す結論サマリ（画面用の短い4行）。
 # **…** で囲んだ語句は、回答と同じマーカーで強調して表示する
-PREVIEW_FIELDS = ("diagnosis", "rational", "irrational", "firstStep")
+SUMMARY_FIELDS = ("diagnosis", "rational", "irrational", "firstStep")
 
 
 def load_playbooks(path: Path = PLAYBOOKS_PATH) -> list[dict[str, Any]]:
@@ -51,15 +51,15 @@ def validate(playbooks: list[dict[str, Any]]) -> None:
         unknown = set(prompt) - {k for k, _ in PROMPT_FIELDS}
         if unknown:
             raise ValueError(f"{where}: prompt に知らない項目があります: {sorted(unknown)}")
-        preview = pb.get("preview") or {}
-        for key in PREVIEW_FIELDS:
-            if not preview.get(key):
-                raise ValueError(f"{where}: preview.{key} がありません")
-            if preview[key].count("**") % 2:
-                raise ValueError(f"{where}: preview.{key} の ** が閉じていません")
-        unknown = set(preview) - set(PREVIEW_FIELDS)
+        summary = pb.get("summary") or {}
+        for key in SUMMARY_FIELDS:
+            if not summary.get(key):
+                raise ValueError(f"{where}: summary.{key} がありません")
+            if summary[key].count("**") % 2:
+                raise ValueError(f"{where}: summary.{key} の ** が閉じていません")
+        unknown = set(summary) - set(SUMMARY_FIELDS)
         if unknown:
-            raise ValueError(f"{where}: preview に知らない項目があります: {sorted(unknown)}")
+            raise ValueError(f"{where}: summary に知らない項目があります: {sorted(unknown)}")
 
 
 def render_playbooks(playbooks: list[dict[str, Any]]) -> str:
