@@ -8,6 +8,7 @@ export type TrackEvent =
   | 'chat_error'
   | 'chat_stop'
   | 'concern_reshuffle'
+  | 'preview_view'
   | 'freespace_click'
   | 'header_link_click'
   | 'voice_start'

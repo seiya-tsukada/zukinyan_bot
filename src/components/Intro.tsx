@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { site } from '../config/site';
 import { concerns, type Concern } from '../data/concerns';
 import { track } from '../lib/analytics';
@@ -14,9 +14,20 @@ function pickThree(current: Concern[] = []): Concern[] {
   return pool.slice(0, 3);
 }
 
-export function Intro({ onPick }: { onPick: (text: string) => void }) {
+type Props = {
+  onPick: (concern: Concern) => void;
+  /** 右側の見本に出すカード（マウスを乗せた / フォーカスしたもの。入れ替え直後は先頭） */
+  active: Concern | null;
+  onActive: (concern: Concern) => void;
+};
+
+export function Intro({ onPick, active, onActive }: Props) {
   const [picked, setPicked] = useState<Concern[]>(() => pickThree());
   const [swap, setSwap] = useState(0);
+
+  useEffect(() => {
+    onActive(picked[0]);
+  }, [picked, onActive]);
 
   return (
     <div className="intro">
@@ -27,7 +38,13 @@ export function Intro({ onPick }: { onPick: (text: string) => void }) {
       <ul className="intro-options" aria-label="悩みの例" key={swap}>
         {picked.map((c, i) => (
           <li key={c.id} style={{ animationDelay: `${i * 60}ms` }}>
-            <button type="button" className="intro-option" onClick={() => onPick(c.text)}>
+            <button
+              type="button"
+              className={`intro-option${active?.id === c.id ? ' is-active' : ''}`}
+              onClick={() => onPick(c)}
+              onMouseEnter={() => onActive(c)}
+              onFocus={() => onActive(c)}
+            >
               <span>{c.text}</span>
               <Arrow className="tick" />
             </button>

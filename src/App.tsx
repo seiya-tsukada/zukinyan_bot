@@ -5,8 +5,10 @@ import { Header } from './components/Header';
 import { Intro } from './components/Intro';
 import { Arrow, ZukiMark } from './components/Marks';
 import { Markdown } from './components/Markdown';
+import { PlaybookPreview } from './components/PlaybookPreview';
 import { Thinking } from './components/Thinking';
 import { site } from './config/site';
+import type { Concern } from './data/concerns';
 import { track } from './lib/analytics';
 import { ChatApiError, streamChat, type ApiMessage } from './lib/api';
 
@@ -42,6 +44,15 @@ export default function App() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  // 右側の見本に出している悩み。相談を始めたあとも、選んだカードの見本を残す
+  const [activeConcern, setActiveConcern] = useState<Concern | null>(null);
+  const previewIdRef = useRef<string | null>(null);
+  const showPreview = useCallback((c: Concern) => {
+    if (previewIdRef.current === c.id) return;
+    previewIdRef.current = c.id;
+    setActiveConcern(c);
+    track('preview_view', { playbook: c.playbook.id });
+  }, []);
   const abortRef = useRef<AbortController | null>(null);
   const composerRef = useRef<ComposerHandle>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -174,7 +185,9 @@ export default function App() {
       <div className="layout">
         <main className={`chat${started ? ' is-started' : ''}`}>
           <div className="chat-body">
-            {!started && <Intro onPick={(t) => send(t, 'concern')} />}
+            {!started && (
+              <Intro onPick={(c) => send(c.text, 'concern')} active={activeConcern} onActive={showPreview} />
+            )}
 
             {started && (
               <ol className="log" aria-live="polite">
@@ -260,7 +273,7 @@ export default function App() {
 
         <aside className="aside" aria-label="ご案内">
           <div className="aside-sticky">
-            <FreeSpace place="aside" />
+            <PlaybookPreview concern={activeConcern} started={started} />
           </div>
         </aside>
       </div>

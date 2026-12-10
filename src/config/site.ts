@@ -23,21 +23,29 @@ export const site = {
   by: '',
   documentTitle: 'アシタモハレ 人事AI',
 
-  /** ヘッダー右のリンク（添付2の位置）。後でリンクを付ける */
-  headerLinks: [
-    { label: 'リンク準備中', href: null },
-    { label: '閉じる', href: null },
-  ] as LinkSlot[],
+  /** ヘッダー右のリンク。空のあいだは出さない。足すと表示される */
+  headerLinks: [] as LinkSlot[],
 
   introTitle: 'いま、何に悩んでいますか',
   reshuffleLabel: 'ほかの悩みを見る',
+
+  /** PC の右カラム: 悩みのカードに合わせて「合理 × 非合理」の見本を出す（中身は shared/playbooks.json） */
+  preview: {
+    mission: '非合理に、居場所を。',
+    /** 句ごとに区切ると、収まらないときだけその位置で折り返す */
+    lead: ['正しい答えと、人の気持ち。', '両方から考えます。'],
+    exampleLabel: (topic: string) => `たとえば「${topic}」なら`,
+    rationalLabel: '合理の一手',
+    irrationalLabel: '非合理の視点',
+    hint: '左の悩みのカードを押すと、この視点で相談できます',
+  },
   placeholderFirst: '自分で悩みを書く',
   placeholderReply: '自分で返信を書く',
   hintLabel: 'ヒントをもらう',
   hintMessage: 'ヒントをください', // バックエンドの system prompt / mock と揃える
   thinkingLabel: '考えています',
   /** 1要素 = 1行。行頭をそろえて改行して表示する */
-  note: ['安心安全にご利用いただけます。', 'AIが回答します。入力内容は保存しません。個人名・社名は書かないでください。'],
+  note: ['AIが回答します。入力内容は保存しませんので、安心安全にご利用いただけます。', '※個人名・社名は書かないでください。'],
   // 音声入力中に note の代わりに出す。認識はブラウザの音声認識サービス（Chrome は Google、Safari は Apple）で行われる
   voiceNote: '聞き取り中です。もう一度マイクを押すと止まります。音声はブラウザの音声認識サービスで文字にします。',
   maxText: 4000,

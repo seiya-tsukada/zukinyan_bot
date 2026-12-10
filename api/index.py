@@ -34,6 +34,7 @@ from _zukinyan import debug  # noqa: E402
 from _zukinyan.config import load_settings  # noqa: E402
 from _zukinyan.llm import ChatMessage, LLMError, create_llm  # noqa: E402
 from _zukinyan.parser import MarkerStreamParser  # noqa: E402
+from _zukinyan.playbooks import inject_playbooks  # noqa: E402
 from _zukinyan.ratelimit import create_rate_limiter  # noqa: E402
 
 settings = load_settings()
@@ -45,7 +46,8 @@ def _load_prompt(profile: str) -> str:
     path = PROMPTS_DIR / f"{profile}.md"
     if not path.is_file():
         path = PROMPTS_DIR / "generic.md"
-    return path.read_text(encoding="utf-8")
+    # {{PLAYBOOKS}} は shared/playbooks.json の見立てに置き換える
+    return inject_playbooks(path.read_text(encoding="utf-8"))
 
 
 SYSTEM_PROMPT = _load_prompt(settings.prompt_profile)

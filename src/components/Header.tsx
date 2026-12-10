@@ -20,16 +20,18 @@ export function Header({ onHome }: { onHome: () => void }) {
           <span className="brand-title">{site.title}</span>
           {site.by && <span className="brand-by">{site.by}</span>}
         </a>
-        <nav className="header-links" aria-label="サイト内リンク">
-          {site.headerLinks.map((slot, i) => (
-            <LinkSlotView
-              key={i}
-              slot={slot}
-              className="header-link"
-              onClick={() => track('header_link_click', { index: i })}
-            />
-          ))}
-        </nav>
+        {site.headerLinks.length > 0 && (
+          <nav className="header-links" aria-label="サイト内リンク">
+            {site.headerLinks.map((slot, i) => (
+              <LinkSlotView
+                key={i}
+                slot={slot}
+                className="header-link"
+                onClick={() => track('header_link_click', { index: i })}
+              />
+            ))}
+          </nav>
+        )}
       </div>
     </header>
   );
